@@ -98,7 +98,18 @@ export function isGermanHoliday(key: string) {
 
 export type PayrollLine = { key: string; label: string; formula: string; amount: number; taxFree?: boolean };
 
-type WorkedDay = { night: boolean };
+/** One worked day: actual hours and how many of them fall into the night window 20:00–06:00 (§3b EStG). */
+type WorkedDay = { night: boolean; hours: number; nightHours: number };
+
+/** Hours of a shift [start, start + length) that lie between 20:00 and 06:00. */
+export function nightHoursOf(startHour: number, length: number) {
+  let total = 0;
+  for (let step = 0; step < length * 4; step += 1) {
+    const hour = (startHour + step / 4) % 24;
+    if (hour >= 20 || hour < 6) total += 0.25;
+  }
+  return total;
+}
 
 /** Meal and overnight allowances: long-distance tours count consecutive days as one trip. */
 function allowances(days: string[], tourType: TourType, rules: PayrollRules) {
@@ -166,14 +177,19 @@ export function calculatePerson(input: {
   const nightDays = worked.filter((day) => workedDays.get(day)?.night).length;
   const sundayDays = worked.filter((day) => new Date(`${day}T00:00:00Z`).getUTCDay() === 0).length;
   const holidayDays = worked.filter((day) => isGermanHoliday(day)).length;
-  const surcharge = (key: string, label: string, days: number, percent: number) => {
-    const amount = round(days * rules.hoursPerDay * hourly * percent / 100);
-    if (days) lines.push({ key, label, formula: `${days} ${days === 1 ? "Tag" : "Tage"} × ${num(rules.hoursPerDay)} h × ${euro(round(hourly))}/h × ${num(percent)} %`, amount, taxFree: true });
+  // Surcharges are paid for the hours actually worked in the night / on Sundays / on holidays — not for a flat day.
+  const hoursOn = (days: string[], pick: (day: WorkedDay) => number) => days.reduce((sum, day) => sum + pick(workedDays.get(day)!), 0);
+  const nightHours = hoursOn(worked, (day) => day.nightHours);
+  const sundayHours = hoursOn(worked.filter((day) => new Date(`${day}T00:00:00Z`).getUTCDay() === 0 && !isGermanHoliday(day)), (day) => day.hours);
+  const holidayHours = hoursOn(worked.filter((day) => isGermanHoliday(day)), (day) => day.hours);
+  const surcharge = (key: string, label: string, hoursWorked: number, days: number, percent: number) => {
+    const amount = round(hoursWorked * hourly * percent / 100);
+    if (hoursWorked > 0) lines.push({ key, label, formula: `${num(hoursWorked)} h (${days} ${days === 1 ? "Tag" : "Tage"}) × ${euro(round(hourly))}/h × ${num(percent)} %`, amount, taxFree: true });
     return amount;
   };
-  const night = surcharge("night", "Nachtzuschlag (steuerfrei)", nightDays, rules.nightPercent);
-  const sunday = surcharge("sunday", "Sonntagszuschlag (steuerfrei)", sundayDays, rules.sundayPercent);
-  const holiday = surcharge("holiday", "Feiertagszuschlag (steuerfrei)", holidayDays, rules.holidayPercent);
+  const night = surcharge("night", "Nachtzuschlag (steuerfrei)", nightHours, nightDays, rules.nightPercent);
+  const sunday = surcharge("sunday", "Sonntagszuschlag (steuerfrei)", sundayHours, sundayDays - worked.filter((day) => new Date(`${day}T00:00:00Z`).getUTCDay() === 0 && isGermanHoliday(day)).length, rules.sundayPercent);
+  const holiday = surcharge("holiday", "Feiertagszuschlag (steuerfrei)", holidayHours, holidayDays, rules.holidayPercent);
 
   const allowance = allowances(worked, pay.tourType, rules);
   const meals = round(allowance.short * rules.mealShort + allowance.full * rules.mealFull + allowance.nights * rules.overnight);
@@ -230,7 +246,7 @@ export async function calculateMonth(period: string, userId: number, options: { 
     if (sheet.results.length) {
       workedHours = 0;
       for (const day of sheet.results) {
-        if (day.day_type === "work") { workedDays.set(day.work_date, { night: Boolean(day.night) }); workedHours += Number(day.hours || 0); }
+        if (day.day_type === "work") { const hours = Number(day.hours || 0); workedDays.set(day.work_date, { night: Boolean(day.night), hours, nightHours: day.night ? Math.min(hours, 10) : 0 }); workedHours += hours; }
         else if (day.day_type === "vacation") sheetVacation += 1;
         else if (day.day_type === "sick") sheetSick += 1;
       }
@@ -246,12 +262,14 @@ export async function calculateMonth(period: string, userId: number, options: { 
         const monday = new Date(Date.UTC(row.planning_year, 0, 4));
         monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) + (Number(row.calendar_week) - 1) * 7);
         const startHour = Number(String(row.start_time || "06:00").slice(0, 2));
-        const night = startHour >= 20 || startHour < 6;
+        const startMinute = Number(String(row.start_time || "06:00").slice(3, 5)) || 0;
+        const shiftNight = nightHoursOf(startHour + startMinute / 60, rules.hoursPerDay);
+        const night = shiftNight > 0;
         for (const dayNumber of String(row.work_days || "1,2,3,4,5").split(",").map(Number).filter((day) => day >= 1 && day <= 7)) {
           const date = new Date(monday);
           date.setUTCDate(monday.getUTCDate() + dayNumber - 1);
           const key = date.toISOString().slice(0, 10);
-          if (key.slice(0, 7) === period) workedDays.set(key, { night: night || Boolean(workedDays.get(key)?.night) });
+          if (key.slice(0, 7) === period) { const before = workedDays.get(key); workedDays.set(key, { night: night || Boolean(before?.night), hours: rules.hoursPerDay, nightHours: Math.max(shiftNight, before?.nightHours || 0) }); }
         }
       }
     }

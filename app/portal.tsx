@@ -19,7 +19,8 @@ import { Icon, type IconName } from "./icons";
 import { isInstalledApp, isMobileDevice } from "./service-worker";
 import { ChecklistCenter, ExpenseCenter, NotificationsCenter, TachographCenter, TripExecutionCenter, UserManagement } from "./operations-panels";
 import { driverLanguages, driverText, type DriverLocale } from "./driver-i18n";
-import { countOfflineUploads, flushOfflineUploads, loadPortalSnapshot, queueOfflineUpload, savePortalSnapshot } from "../lib/offline-client";
+import { DriverTranslator } from "./driver-translator";
+import { clearPortalSnapshots, countOfflineUploads, flushOfflineActions, flushOfflineUploads, loadPortalSnapshot, queueOfflineAction, queueOfflineUpload, savePortalSnapshot, setOfflineOwner } from "../lib/offline-client";
 import { buildDepartureShifts, departureShiftForPlanning, type DepartureShift } from "../lib/departure-confirmations";
 
 type Section =
@@ -201,6 +202,8 @@ function isoWeekOf(date: Date) {
 }
 
 export function Portal({ currentUser, trialDaysLeft = null, paymentProblem = false }: { currentUser: PortalUser; trialDaysLeft?: number | null; paymentProblem?: boolean }) {
+  // Offline queues and cached data are kept per company and user (shared phones, switching accounts).
+  setOfflineOwner(currentUser.companyId, currentUser.id);
   const [section, setSection] = useState<Section>("overview");
   const [data, setData] = useState<Data>({
     staff: [],
@@ -405,19 +408,17 @@ export function Portal({ currentUser, trialDaysLeft = null, paymentProblem = fal
   }, [currentUser.id, data.notifications, isDriver, pushState]);
   useEffect(() => {
     async function flushOfflineQueue() {
-      const queue = JSON.parse(localStorage.getItem("logipay_offline_queue") || "[]") as Record<string, unknown>[];
-      if (!queue.length) return;
-      const remaining: Record<string, unknown>[] = [];
-      for (const payload of queue) {
-        try {
-          const response = await fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-          if (!response.ok && response.status >= 500) remaining.push(payload);
-        } catch { remaining.push(payload); }
+      // Actions and files are synced independently: files must go out even when no action is waiting.
+      const actions = await flushOfflineActions();
+      const files = actions.loginRequired ? { sent: 0, remaining: await countOfflineUploads(), rejected: 0, loginRequired: true } : await flushOfflineUploads();
+      setOfflineUploadCount(files.remaining);
+      if (actions.loginRequired || files.loginRequired) {
+        setNotice(isDriver ? t("syncLoginRequired") : "Anmeldung abgelaufen – bitte neu anmelden. Offline-Eingaben bleiben gespeichert und werden danach gesendet.");
+        return;
       }
-      localStorage.setItem("logipay_offline_queue", JSON.stringify(remaining));
-      const fileResult = await flushOfflineUploads();
-      setOfflineUploadCount(fileResult.remaining);
-      if (!remaining.length && !fileResult.remaining) { setNotice(isDriver ? t("synced") : "Offline-Eingaben und Dateien wurden synchronisiert"); await load(true); }
+      if (actions.rejected || files.rejected) setNotice(isDriver ? t("syncRejected") : `${actions.rejected + files.rejected} Offline-Eingabe(n) wurden vom Server abgelehnt.`);
+      else if ((actions.sent || files.sent) && !actions.remaining && !files.remaining) setNotice(isDriver ? t("synced") : "Offline-Eingaben und Dateien wurden synchronisiert");
+      if (actions.sent || files.sent) await load(true);
     }
     const handleOnline = () => { setOnline(true); void flushOfflineQueue(); };
     const handleOffline = () => setOnline(false);
@@ -469,8 +470,7 @@ export function Portal({ currentUser, trialDaysLeft = null, paymentProblem = fal
     } catch {
       const offlineSafe = new Set(["saveTripOperation", "saveChecklist", "driverConcern", "confirmDeparture"]);
       if (!offlineSafe.has(String(payload.action || ""))) { setNotice(isDriver ? t("offlineBlocked") : "Keine Verbindung. Diese sensible Aktion wird nicht offline gespeichert."); return; }
-      const queue = JSON.parse(localStorage.getItem("logipay_offline_queue") || "[]") as Record<string, unknown>[];
-      queue.push(payload); localStorage.setItem("logipay_offline_queue", JSON.stringify(queue.slice(-50)));
+      queueOfflineAction(payload);
       setNotice(isDriver ? t("offlineSaved") : "Offline gespeichert — wird bei Verbindung automatisch gesendet"); return;
     }
     if (!r.ok) {
@@ -512,6 +512,7 @@ export function Portal({ currentUser, trialDaysLeft = null, paymentProblem = fal
     window.location.href = `/api/reports/planning?year=${year}&kw=${kw}`;
   }
   async function logout() {
+    await clearPortalSnapshots().catch(() => undefined);
     await fetch("/api/auth/logout", { method: "POST" });
     location.href = "/login";
   }
@@ -1027,6 +1028,7 @@ export function Portal({ currentUser, trialDaysLeft = null, paymentProblem = fal
       <ReadableLayout />
       <SuccessBurst />
       {isDriver ? <FrameCamera locale={locale} /> : null}
+      {isDriver && locale !== "de" ? <DriverTranslator locale={locale} /> : null}
       {importKind ? <ImportDialog kind={importKind} close={() => setImportKind(null)} done={(message) => { setImportKind(null); setNotice(message); void load(true); }} /> : null}
       <AssistantWidget context={assistantContext} locale={locale} section={nav.find((item) => item.id === section)?.label || section} />
       <nav className="driver-bottom-nav" aria-label={isDriver ? t("workArea") : "Navigation"}>
@@ -3078,7 +3080,7 @@ function ReportsCenter({ role, year, kw, staff, vehicles, payroll }: { role: str
       <DatevExport month={month} setMonth={setMonth} />
       <ReportCard icon="▤" title="Lohnübersicht (CSV)" text={monthPayroll.length ? `${monthPayroll.length} Abrechnungen im gewählten Monat. Einzelne PDF-Lohnzettel finden Sie unter „Lohn & Abrechnung“.` : "Für diesen Monat gibt es noch keine Abrechnungen. Zuerst unter „Lohn & Abrechnung“ berechnen."}>
         <label>Monat<input type="month" value={month} onChange={(event) => setMonth(event.target.value)} /></label>
-        <button type="button" className="primary-button" disabled={!monthPayroll.length} onClick={() => downloadCsv(`lohn-${month}.csv`, ["Mitarbeiter", "Monat", "Grundgehalt", "Arbeitstage", "Spesen", "Nacht", "Sonntag", "Feiertag", "Erstattungen", "Abzüge", "Auszahlung", "Status"], monthPayroll.map((row) => [row.full_name, row.period, row.base_salary, row.tour_count, row.expenses, row.night_bonus, row.sunday_bonus, row.holiday_bonus, row.reimbursements, row.deductions, row.net_amount, row.payment_status]))}>CSV herunterladen</button>
+        <button type="button" className="primary-button" disabled={!monthPayroll.length} onClick={() => downloadCsv(`lohn-${month}.csv`, ["Mitarbeiter", "Monat", "Grundgehalt", "Arbeitstage", "Spesen", "Nacht", "Sonntag", "Feiertag", "Erstattungen", "Abzüge", "Gesamt vor Steuern", "Status"], monthPayroll.map((row) => [row.full_name, row.period, row.base_salary, row.tour_count, row.expenses, row.night_bonus, row.sunday_bonus, row.holiday_bonus, row.reimbursements, row.deductions, row.net_amount, row.payment_status]))}>CSV herunterladen</button>
       </ReportCard>
     </section> : null}
   </div>;

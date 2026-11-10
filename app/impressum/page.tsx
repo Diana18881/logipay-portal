@@ -15,10 +15,9 @@ export default function ImpressumPage() {
       <SellerAddress />
       <p>Vertreten durch: {seller.representative}</p>
       <h2>Kontakt</h2>
-      <p>Telefon: {seller.phone}<br />E-Mail: {seller.email}</p>
+      <p>{seller.phone ? <>Telefon: {seller.phone}<br /></> : null}E-Mail: {seller.email}</p>
       {seller.register ? <><h2>Registereintrag</h2><p>{seller.register}</p></> : null}
-      <h2>Umsatzsteuer-ID</h2>
-      <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: {seller.vatId}</p>
+      {seller.vatId ? <><h2>Umsatzsteuer-ID</h2><p>Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz: {seller.vatId}</p></> : null}
       <h2>Verbraucherstreitbeilegung</h2>
       <p>Das Angebot richtet sich ausschließlich an Unternehmen. Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
     </LegalPage>

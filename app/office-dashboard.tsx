@@ -91,7 +91,7 @@ export function OfficeCharts({ staff, planning, expenses, payroll, employeeDocum
       <div className="chart-grid">
         <section className="panel chart-card"><header><h3>Ausgaben pro Monat</h3><span>{euro(expenseByMonth.reduce((a, b) => a + b, 0))} in 6 Monaten</span></header><Bars values={expenseByMonth} labels={months.map(monthLabel)} format={euro} /></section>
         <section className="panel chart-card"><header><h3>Touren diese Woche</h3><span>{planning.length} Einsätze geplant</span></header><Bars values={toursByDay} labels={weekdays} format={(value) => String(value)} accent="blue" /></section>
-        <section className="panel chart-card"><header><h3>Lohnsumme</h3><span>netto pro Monat</span></header><Bars values={payrollByMonth} labels={months.map(monthLabel)} format={euro} /></section>
+        <section className="panel chart-card"><header><h3>Lohnsumme</h3><span>Gesamt vor Steuern pro Monat</span></header><Bars values={payrollByMonth} labels={months.map(monthLabel)} format={euro} /></section>
         <section className="panel chart-card expiring-card"><header><h3>Ablaufende Dokumente</h3><span>nächste 60 Tage</span></header>
           {expiring.length ? <ul>{expiring.slice(0, 5).map((row) => { const days = Math.ceil((new Date(String(row.expires_at)).getTime() - now) / 86_400_000); return <li key={String(row.id)}><div><b>{row.full_name}</b><small>{row.category}</small></div><em className={days <= 14 ? "urgent" : ""}>{days < 0 ? "abgelaufen" : `in ${days} Tagen`}</em></li>; })}</ul>
             : <p className="chart-empty">Alles aktuell – keine Dokumente laufen in den nächsten 60 Tagen ab.</p>}
