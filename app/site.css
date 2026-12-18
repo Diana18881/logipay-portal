@@ -940,3 +940,71 @@ html.lenis, html.lenis body { height: auto; }
 .lp .caret { background: #0d1117; }
 .lp .movie-bars i { background: linear-gradient(180deg, #3a3a3a, #0d1117); }
 .lp .movie-cursor.click::after { border-color: #0d1117; }
+
+/* ───────── Whole landing page in one light minimal style ───────── */
+.site.lp { --ink-lp: #0d1117; --muted-lp: #6b6760; --line-lp: #e3dfd8; --card-lp: #ffffff; --bg-lp: #f1efec; background: var(--bg-lp); color: var(--ink-lp); }
+.site.lp main { background: var(--bg-lp); }
+.site.lp .lp-section, .site.lp .tour, .site.lp .compare, .site.lp .testimonials { background: transparent; }
+
+/* headings + kickers */
+.site.lp .lp-kicker { display: inline-block; margin-bottom: 14px; color: var(--muted-lp); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.site.lp .lp-kicker::before { content: ""; display: inline-block; width: 28px; height: 1px; margin: 0 10px 4px 0; background: currentColor; vertical-align: middle; }
+.site.lp .lp-head h2, .site.lp .lp-app h2, .site.lp .lp-final h2 { color: var(--ink-lp); font-size: clamp(30px, 4.4vw, 56px); line-height: 1.02; letter-spacing: -.04em; }
+
+/* buttons */
+.site.lp .site-button { border-radius: 999px; background: var(--ink-lp); color: #fff; box-shadow: none; filter: none; }
+.site.lp .site-button:hover { background: #000; }
+.site.lp .site-button-ghost, .site.lp .lp-final .site-button-ghost { border: 1px solid #0d111733; background: transparent; color: var(--ink-lp); }
+.site.lp .site-button-ghost:hover { border-color: var(--ink-lp); background: transparent; }
+
+/* marquee */
+.site.lp .lp-marquee { border-block: 1px solid var(--line-lp); background: var(--bg-lp); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.site.lp .lp-marquee span { border: 0; background: none; color: var(--ink-lp); font-size: 15px; font-weight: 600; }
+.site.lp .lp-marquee span::before { content: "—"; margin-right: 12px; color: #b5b0a8; font-weight: 400; }
+
+/* cards everywhere */
+.site.lp .lp-steps li, .site.lp .lp-features article, .site.lp .lp-trust div, .site.lp .lp-faq details, .site.lp .compare-table, .site.lp .lp-calc {
+  border: 1px solid var(--line-lp); border-radius: 16px; background: var(--card-lp); box-shadow: none; backdrop-filter: none; }
+.site.lp .lp-features article:hover { border-color: #cfcac2; box-shadow: 0 18px 40px -24px #00000033; transform: translateY(-2px); }
+.site.lp .lp-steps li span, .site.lp .lp-trust span { border-radius: 999px; background: var(--ink-lp); color: #fff; }
+.site.lp .lp-features article > span { border: 1px solid var(--line-lp); border-radius: 10px; background: #f6f4f0; color: var(--ink-lp); }
+.site.lp .lp-steps p, .site.lp .lp-features p, .site.lp .lp-trust small, .site.lp .lp-faq p { color: var(--muted-lp); }
+
+/* product tour */
+.site.lp .tour-tabs { border: 1px solid var(--line-lp); border-radius: 999px; background: #e9e6e0; }
+.site.lp .tour-tabs button { border-radius: 999px; color: var(--muted-lp); }
+.site.lp .tour-tabs button.active { background: #fff; color: var(--ink-lp); box-shadow: 0 1px 3px #0000001a; }
+.site.lp .tour-tabs button i { background: var(--ink-lp); }
+
+/* compare */
+.site.lp .compare-row .compare-new i { background: var(--ink-lp); color: #fff; }
+
+/* driver app block: light instead of dark blue */
+.site.lp .lp-app { border: 1px solid var(--line-lp); background: #fff; color: var(--ink-lp); }
+.site.lp .lp-app > p, .site.lp .lp-app-copy > p { color: var(--muted-lp); }
+.site.lp .lp-langs li { border-color: var(--line-lp); color: var(--ink-lp); }
+.site.lp .lp-app-list li { color: var(--ink-lp); }
+.site.lp .lp-app-list li::before, .site.lp .lp-price-list li::before { color: var(--ink-lp); background: none; }
+.site.lp .lp-kicker-light { color: var(--muted-lp); }
+.site.lp .lp-app .lp-button-light { background: var(--ink-lp); color: #fff; }
+
+/* pricing */
+.site.lp .lp-calc input[type="range"] { background: linear-gradient(90deg, var(--ink-lp) var(--fill), #e3dfd8 var(--fill)); }
+.site.lp .lp-calc input[type="range"]::-webkit-slider-thumb { background: var(--ink-lp); }
+.site.lp .lp-calc input[type="range"]::-moz-range-thumb { background: var(--ink-lp); }
+.site.lp .lp-calc-total { background: #f6f4f0; }
+.site.lp .lp-price-list li { color: var(--ink-lp); }
+
+/* FAQ */
+.site.lp .lp-faq summary span { color: var(--ink-lp); }
+
+/* final call to action: no dark box */
+.site.lp .lp-final { border: 0; border-top: 1px solid var(--line-lp); border-radius: 0; background: transparent; color: var(--ink-lp); }
+.site.lp .lp-final h2 { font-size: clamp(36px, 6vw, 80px); }
+.site.lp .lp-final p { color: var(--muted-lp); }
+
+/* footer */
+.site.lp .site-footer { border-top: 1px solid var(--line-lp); background: var(--bg-lp); color: var(--muted-lp); }
+.site.lp .site-footer strong { color: var(--ink-lp); }
+.site.lp .site-footer a, .site.lp .site-footer .site-footer-link { color: var(--ink-lp); }
+.site.lp .site-footer a:hover, .site.lp .site-footer .site-footer-link:hover { color: #000; }
