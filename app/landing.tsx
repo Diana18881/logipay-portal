@@ -50,31 +50,17 @@ export function Landing() {
       <LandingMotion />
       <SiteHeader />
       <main>
-        <section className="lp-hero lp-hero-dark">
-          <div className="lp-hero-scene lp-hero-photo" aria-hidden="true">
-            <div className="lp-photo-frame">
-              <picture>
-                <source media="(max-width: 759px)" srcSet="/hero/truck-phone.webp" />
-                <img src="/hero/truck-1600.webp" srcSet="/hero/truck-1600.webp 1600w, /hero/truck-1672.webp 1672w" sizes="100vw" alt="" fetchPriority="high" />
-              </picture>
-            </div>
+        <JourneySection hero={<>
+          <span className="jr-kicker">Für Transport- und Logistikfirmen</span>
+          <h1>Weniger Papier.<br /><span>Mehr Touren.</span></h1>
+          <p className="jr-lead">Disposition, Belege, Fahrer-App und Lohnvorbereitung in einem Portal. Ihr Steuerbüro bekommt den DATEV-Export.</p>
+          <div className="jr-actions">
+            <Link href="/registrieren" className="site-button lp-cta">{TRIAL_DAYS} Tage kostenlos testen <span aria-hidden="true">→</span></Link>
+            <a href="/api/auth/demo" className="site-button site-button-ghost">Demo ansehen <span aria-hidden="true">▶</span></a>
           </div>
-          <div className="lp-hero-shade" aria-hidden="true" />
-          <div className="lp-hero-text">
-            <span className="lp-pill lp-rise">Für Transport- und Logistikfirmen</span>
-            <h1 className="lp-rise lp-d1">Weniger Papier.<br /><span className="lp-gradient">Mehr Touren.</span></h1>
-            <p className="lp-lead lp-rise lp-d2">Disposition, Belege, Fahrer-App und Lohnvorbereitung in einem Portal. Ihr Steuerbüro bekommt den DATEV-Export.</p>
-            <div className="lp-actions lp-rise lp-d3">
-              <Link href="/registrieren" className="site-button lp-cta">{TRIAL_DAYS} Tage kostenlos testen <span aria-hidden="true">→</span></Link>
-              <a href="/api/auth/demo" className="site-button site-button-ghost">Demo ansehen <span aria-hidden="true">▶</span></a>
-            </div>
-            <p className="lp-demo-hint lp-rise lp-d4">Ohne Anmeldung: <a href="/api/auth/demo">Büro-Ansicht</a> · <a href="/api/auth/demo?as=fahrer">Fahrer-App</a></p>
-            <ul className="lp-checks lp-rise lp-d4"><li>Ohne Kreditkarte</li><li>Server in der EU</li><li>Monatlich kündbar</li></ul>
-          </div>
-
-        </section>
-
-        <JourneySection />
+          <p className="jr-demo">Ohne Anmeldung: <a href="/api/auth/demo">Büro-Ansicht</a> · <a href="/api/auth/demo?as=fahrer">Fahrer-App</a></p>
+          <ul className="jr-checks"><li>Ohne Kreditkarte</li><li>Server in der EU</li><li>Monatlich kündbar</li></ul>
+        </>} />
 
         <ChaosSection />
 

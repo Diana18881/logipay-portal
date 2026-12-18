@@ -840,6 +840,7 @@ body:has(.app-shell) .cookie-notice { display: none; }
 .jr-texts { position: absolute; inset: 0; pointer-events: none; }
 .jr-copy { position: absolute; left: clamp(20px, 6vw, 96px); top: clamp(92px, 16vh, 160px); max-width: 440px; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease; }
 .jr-copy.is-on { opacity: 1; transform: none; }
+.jr-copy.is-on a { pointer-events: auto; }
 .jr-copy-1 { left: auto; right: clamp(20px, 6vw, 96px); }
 .jr-copy-2 { top: 50%; transform: translateY(calc(-50% + 14px)); }
 .jr-copy-2.is-on { transform: translateY(-50%); }
@@ -849,7 +850,7 @@ body:has(.app-shell) .cookie-notice { display: none; }
 .jr[data-tone="dark"] .jr-copy { color: #fff; text-shadow: 0 2px 18px #021043b3; }
 
 /* RGB-split flicker while the heading scrambles */
-.jr-copy h2::before, .jr-copy h2::after { content: attr(data-text); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.jr-copy h2::before, .jr-copy h2::after { content: attr(data-text); content: attr(data-text) / ""; position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .jr-copy h2::before { color: #ff2d55; }
 .jr-copy h2::after { color: #19d3ff; }
 .jr-copy h2.is-glitching::before { animation: jr-split-a .6s steps(2) both; }
@@ -858,8 +859,28 @@ body:has(.app-shell) .cookie-notice { display: none; }
 @keyframes jr-split-b { 0%, 80% { opacity: .75; transform: translate(4px, -1px); clip-path: inset(55% 0 12% 0); } 40% { transform: translate(-3px, 1px); clip-path: inset(5% 0 62% 0); } 100% { opacity: 0; transform: none; } }
 
 @media (max-width: 759px) {
+  .jr-hero h1 { font-size: 40px; }
+  .jr-hero .jr-lead { font-size: 16px; }
+  .jr-hero .jr-demo { display: none; }
   .jr-copy, .jr-copy-1, .jr-copy-2 { left: 20px; right: 20px; top: 84px; max-width: none; transform: translateY(14px); }
   .jr-copy-2.is-on, .jr-copy.is-on { transform: none; }
   .jr-copy p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .jr-copy { transition: none; } .jr-copy h2::before, .jr-copy h2::after { display: none; } }
+
+/* Hero = first scene of the journey */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.jr-hero { max-width: 560px; }
+.jr-hero h1 { margin: 0 0 18px; font-size: clamp(44px, 6vw, 84px); line-height: .98; font-weight: 800; letter-spacing: -2.5px; color: #0d1117; }
+.jr-hero h1 span { color: #16a394; }
+.jr-hero .jr-lead { max-width: 470px; margin: 0 0 24px; font-size: 18px; line-height: 1.5; color: #3b4450; opacity: 1; }
+.jr-hero .jr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.jr-hero .jr-demo { margin: 0 0 10px; font-size: 14px; color: #5b6470; opacity: 1; }
+.jr-hero .jr-demo a { color: #0d1117; font-weight: 600; }
+.jr-hero .jr-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: #3b4450; }
+.jr-hero .jr-checks li::before { content: "✓ "; color: #16a394; font-weight: 700; }
+.jr-scroll { position: absolute; left: 50%; bottom: 22px; width: 24px; height: 38px; margin-left: -12px; border: 2px solid #0d111740; border-radius: 14px; transition: opacity .4s; }
+.jr-scroll span { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #0d1117; animation: jr-wheel 1.6s ease-in-out infinite; }
+@keyframes jr-wheel { 0% { transform: none; opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+.jr:has(.jr-hero:not(.is-on)) .jr-scroll { opacity: 0; }
