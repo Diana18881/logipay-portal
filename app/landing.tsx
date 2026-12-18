@@ -2,6 +2,7 @@ import Link from "next/link";
 import { pricePerDriverCents } from "../lib/billing";
 import { TRIAL_DAYS } from "../lib/tenants";
 import { ChaosSection } from "./chaos-section";
+import { JourneySection } from "./journey-section";
 import { CompareSection } from "./compare-section";
 import { TestimonialsSection } from "./testimonials-section";
 import { Icon, type IconName } from "./icons";
@@ -72,6 +73,8 @@ export function Landing() {
           </div>
 
         </section>
+
+        <JourneySection />
 
         <ChaosSection />
 

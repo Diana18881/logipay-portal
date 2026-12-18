@@ -830,3 +830,36 @@ body:has(.app-shell) .cookie-notice { display: none; }
 @media (max-width: 759px) { .lp-hero.lp-hero-dark:has(.lp-hero-photo)::before { height: 22%; } }
 .site-footer .site-footer-link { padding: 0; border: 0; background: none; color: #c6d6df; font: inherit; cursor: pointer; }
 .site-footer .site-footer-link:hover { color: #fff; text-decoration: underline; }
+
+/* ───────── Scroll journey: Straße → See → Luft ───────── */
+.jr { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #f1efec; color: #0d1117; }
+.jr-white { position: absolute; inset: 0; background: #f1efec; }
+.jr-ocean { position: absolute; inset: 0; opacity: 0; background-color: #0c37a0; background-size: 512px 512px; }
+.jr-ocean::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, #020a288c 100%); }
+.jr-scene { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.jr-texts { position: absolute; inset: 0; pointer-events: none; }
+.jr-copy { position: absolute; left: clamp(20px, 6vw, 96px); top: clamp(92px, 16vh, 160px); max-width: 440px; opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease; }
+.jr-copy.is-on { opacity: 1; transform: none; }
+.jr-copy-1 { left: auto; right: clamp(20px, 6vw, 96px); }
+.jr-copy-2 { top: 50%; transform: translateY(calc(-50% + 14px)); }
+.jr-copy-2.is-on { transform: translateY(-50%); }
+.jr-kicker { display: inline-block; margin-bottom: 10px; padding: 4px 10px; border: 1px solid currentColor; border-radius: 99px; font-size: 13px; font-weight: 700; opacity: .75; }
+.jr-copy h2 { position: relative; margin: 0 0 10px; font-size: clamp(32px, 4.6vw, 56px); line-height: 1.02; font-weight: 800; letter-spacing: -1px; text-transform: uppercase; }
+.jr-copy p { margin: 0; font-size: 17px; line-height: 1.5; opacity: .8; }
+.jr[data-tone="dark"] .jr-copy { color: #fff; text-shadow: 0 2px 18px #021043b3; }
+
+/* RGB-split flicker while the heading scrambles */
+.jr-copy h2::before, .jr-copy h2::after { content: attr(data-text); position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.jr-copy h2::before { color: #ff2d55; }
+.jr-copy h2::after { color: #19d3ff; }
+.jr-copy h2.is-glitching::before { animation: jr-split-a .6s steps(2) both; }
+.jr-copy h2.is-glitching::after { animation: jr-split-b .6s steps(2) both; }
+@keyframes jr-split-a { 0%, 80% { opacity: .75; transform: translate(-4px, 1px); clip-path: inset(10% 0 55% 0); } 40% { transform: translate(3px, -1px); clip-path: inset(60% 0 8% 0); } 100% { opacity: 0; transform: none; } }
+@keyframes jr-split-b { 0%, 80% { opacity: .75; transform: translate(4px, -1px); clip-path: inset(55% 0 12% 0); } 40% { transform: translate(-3px, 1px); clip-path: inset(5% 0 62% 0); } 100% { opacity: 0; transform: none; } }
+
+@media (max-width: 759px) {
+  .jr-copy, .jr-copy-1, .jr-copy-2 { left: 20px; right: 20px; top: 84px; max-width: none; transform: translateY(14px); }
+  .jr-copy-2.is-on, .jr-copy.is-on { transform: none; }
+  .jr-copy p { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .jr-copy { transition: none; } .jr-copy h2::before, .jr-copy h2::after { display: none; } }
