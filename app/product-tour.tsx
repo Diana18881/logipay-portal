@@ -41,9 +41,9 @@ export function ProductTour() {
         <div className="tour-browser">
           <div className="tour-bar"><span /><span /><span /><em>{slide.phone ? "LOGIPAY Fahrer-App" : "logipay · Muster Transporte"}</em></div>
           <div className="tour-screens">
-            {slides.filter((item) => !item.phone).map((item) => <img key={item.id} src={item.image} alt={item.title} loading="lazy" className={item.id === slide.id ? "active" : ""} />)}
+            {slides.filter((item) => !item.phone).map((item) => <img key={item.id} src={item.image} alt={item.title} width={1600} height={1000} loading="lazy" decoding="async" className={item.id === slide.id ? "active" : ""} />)}
             <div className={`tour-driver ${slide.phone ? "active" : ""}`}>
-              <div className="tour-phone"><img src="/tour/driver.webp" alt="LOGIPAY Fahrer-App" loading="lazy" /></div>
+              <div className="tour-phone"><img src="/tour/driver.webp" alt="LOGIPAY Fahrer-App" width={585} height={1266} loading="lazy" decoding="async" /></div>
               <ul>{driverPoints.map(([title, text]) => <li key={title}><b>{title}</b><span>{text}</span></li>)}</ul>
             </div>
           </div>

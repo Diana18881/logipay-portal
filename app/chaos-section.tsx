@@ -10,20 +10,20 @@ type Item = { kind: "xlsx" | "pdf" | "chat" | "note" | "csv" | "paper"; title: s
 
 const items: Item[] = [
   { kind: "xlsx", title: "Lohn_Oktober_final_v3.xlsx", meta: "Excel · 14 Blätter", x: -42, y: -30, r: -12 },
-  { kind: "xlsx", title: "Fahrerliste_NEU.xlsx", meta: "Excel · zuletzt geändert von ?", x: 34, y: -36, r: 9 },
+  { kind: "xlsx", title: "Fahrerliste_NEU.xlsx", meta: "Excel · zuletzt geändert von ?", x: 34, y: -28, r: 9 },
   { kind: "chat", title: "WhatsApp · Disposition", meta: "„Wer fährt morgen nach Bremen??“", x: 40, y: 4, r: -6 },
   { kind: "pdf", title: "Tankbelege_Sept.pdf", meta: "PDF · 63 Seiten Fotos", x: -38, y: 12, r: 7 },
-  { kind: "xlsx", title: "Touren KW44 (2).xlsx", meta: "Excel · Kopie von Kopie", x: -10, y: -42, r: 4 },
+  { kind: "xlsx", title: "Touren KW44 (2).xlsx", meta: "Excel · Kopie von Kopie", x: -6, y: -30, r: 4 },
   { kind: "note", title: "Führerschein Marek läuft ab!", meta: "Zettel am Monitor", x: 22, y: 34, r: -9 },
-  { kind: "chat", title: "WhatsApp · Fahrer Polen", meta: "📷 Foto Lieferschein", x: -24, y: 38, r: 11 },
+  { kind: "chat", title: "WhatsApp · Fahrer Polen", meta: "Foto · Lieferschein", x: -24, y: 38, r: 11 },
   { kind: "csv", title: "DATEV_Import_alt.csv", meta: "Steuerbüro · Fehler Zeile 41", x: 6, y: 40, r: -3 },
   { kind: "xlsx", title: "Urlaubsplan_2026.xlsx", meta: "Excel · 3 Versionen", x: 44, y: -12, r: 14 },
   { kind: "paper", title: "Quittung Parkhaus", meta: "zerknittert · 18,50 €", x: -46, y: -6, r: -15 },
-  { kind: "note", title: "Spesen ausrechnen!!", meta: "Post-it", x: 12, y: -24, r: 8 },
+  { kind: "note", title: "Spesen ausrechnen!!", meta: "Post-it", x: 14, y: -18, r: 8 },
   { kind: "xlsx", title: "Spesen_Berechnung.xlsx", meta: "Excel · Formel kaputt", x: -16, y: 18, r: -8 },
 ];
 
-const icon: Record<Item["kind"], string> = { xlsx: "X", pdf: "PDF", chat: "✆", note: "!", csv: "CSV", paper: "€" };
+const icon: Record<Item["kind"], string> = { xlsx: "XLS", pdf: "PDF", chat: "MSG", note: "!", csv: "CSV", paper: "€" };
 
 export function ChaosSection() {
   const ref = useRef<HTMLElement>(null);
@@ -58,7 +58,7 @@ export function ChaosSection() {
       <div className="chaos-sticky">
         <div className="chaos-copy">
           <p className="chaos-before"><span className="lp-kicker">So sieht es heute aus</span><b>Excel-Tabellen, WhatsApp-Gruppen, Zettel und ein Schuhkarton voller Belege.</b></p>
-          <p className="chaos-after"><span className="lp-kicker">Mit LOGIPAY</span><b>Alles in einer App – für Büro und Fahrer.</b></p>
+          <p className="chaos-after"><span className="lp-kicker">Mit LOGIPAY</span><b>Alles in einer App. <span>Für Büro und Fahrer.</span></b></p>
         </div>
         <div className="chaos-stage" aria-hidden="true">
           {items.map((item, index) => (
