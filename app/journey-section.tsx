@@ -43,15 +43,13 @@ function cloudSet(seed: number, clusters: number, rMin: number, rMax: number) {
 const cloudsLow = cloudSet(11, 16, 110, 240);
 const cloudsHigh = cloudSet(23, 7, 140, 280);
 
-const sideRibs = Array.from({ length: 34 }, (_, i) => 40 + i * 14);
-const topRibs = Array.from({ length: 17 }, (_, i) => 12 + i * 12);
 const lugs = Array.from({ length: 6 }, (_, i) => (i * Math.PI) / 3);
 
 function TopContainer({ ox }: { ox: number }) {
   return (
     <>
       <rect x={ox} y={-20} width={210} height={40} fill="url(#jr-roof)" stroke="#c8c8c8" strokeWidth={2} />
-      {topRibs.map((x) => <line key={x} x1={ox + x} y1={-18} x2={ox + x} y2={18} stroke="#d4d4d4" strokeWidth={2} />)}
+      <rect x={ox + 4} y={-18} width={202} height={36} fill="url(#jr-topribs)" />
       <rect x={ox} y={-20} width={210} height={4} fill="#ffffff" opacity={0.7} />
     </>
   );
@@ -133,7 +131,7 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
     let cleanup = () => {};
     let cancelled = false;
 
-    (async () => {
+    const init = async () => {
       const [{ gsap }, { ScrollTrigger }, { MotionPathPlugin }, { default: Lenis }] = await Promise.all([
         import("gsap"),
         import("gsap/ScrollTrigger"),
@@ -155,7 +153,14 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
       const q = <T extends Element = SVGElement>(s: string) => section.querySelector<T>(s)!;
       const svg = q<SVGSVGElement>(".jr-scene");
       const ocean = q<HTMLDivElement>(".jr-ocean");
-      ocean.style.backgroundImage = `url(${oceanTile()})`;
+      let oceanReady = false;
+      const paintOcean = () => {
+        if (oceanReady) return;
+        oceanReady = true;
+        const run = () => { ocean.style.backgroundImage = `url(${oceanTile()})`; };
+        if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 600 });
+        else setTimeout(run, 0);
+      };
 
       const portrait = () => section.clientWidth / section.clientHeight < 1;
       const fit = () => {
@@ -201,10 +206,11 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
         gsap.set([".jr-clouds-low", ".jr-clouds-high"], { y: 2700 });
 
         // Idle engine: the cab and trailer shake very slightly while the truck stands.
-        if (!reduced) {
-          gsap.to(".jr-cab", { y: -1.2, duration: 0.11, repeat: -1, yoyo: true, ease: "sine.inOut" });
-          gsap.to(".jr-trailer", { y: -0.6, duration: 0.16, repeat: -1, yoyo: true, ease: "sine.inOut" });
-        }
+        const idle = reduced ? [] : [
+          gsap.to(".jr-cab", { y: -1.2, duration: 0.11, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+          gsap.to(".jr-trailer", { y: -0.6, duration: 0.16, repeat: -1, yoyo: true, ease: "sine.inOut" }),
+        ];
+        const setIdle = (on: boolean) => idle.forEach((tw) => (on ? tw.play() : tw.pause()));
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -212,12 +218,14 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
             render();
             const t = this.time();
             showText(textAt(t));
+            setIdle(t < 1.2);
+            if (t > 3.5) paintOcean();
             // Speedometer: accelerates while the truck pulls away, cruises on the road, gone at sea.
             const kmh = t < 2 ? 90 * (t / 2) ** 2 : t < 5.5 ? 80 - 30 * Math.sin(((t - 2) / 3.5) * Math.PI) : 0;
             speed.textContent = String(Math.round(kmh));
             speedBox.style.opacity = t < 5.6 ? "1" : "0";
           },
-          scrollTrigger: { trigger: section, start: "top top", end: "+=9000", scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: section, start: "top top", end: "+=9000", scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true, onToggle: (self) => setIdle(self.isActive && self.progress < 0.08) },
         });
 
         // 1. Parked truck pulls away
@@ -265,10 +273,14 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
           lenis.destroy();
         }
       };
-    })();
+    };
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const idleId = hasIdle ? window.requestIdleCallback(() => void init(), { timeout: 700 }) : window.setTimeout(() => void init(), 120);
 
     return () => {
       cancelled = true;
+      if (hasIdle) window.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
       cleanup();
     };
   }, []);
@@ -322,6 +334,16 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
             <stop offset="0" stopColor="#000" stopOpacity=".28" />
             <stop offset="1" stopColor="#000" stopOpacity="0" />
           </radialGradient>
+          <pattern id="jr-sideribs" x={38} y={0} width={14} height={140} patternUnits="userSpaceOnUse">
+            <rect x={2} y={0} width={3} height={140} fill="#ffffff" />
+            <rect x={5} y={0} width={2} height={140} fill="#cfcfcf" />
+          </pattern>
+          <pattern id="jr-topribs" x={0} y={0} width={12} height={40} patternUnits="userSpaceOnUse">
+            <rect x={0} y={0} width={2} height={40} fill="#d4d4d4" />
+          </pattern>
+          <pattern id="jr-boxribs" x={0} y={0} width={30} height={10} patternUnits="userSpaceOnUse">
+            <rect x={0} y={0} width={30} height={1} fill="rgba(0,0,0,.12)" />
+          </pattern>
           <filter id="jr-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
         </defs>
 
@@ -334,12 +356,7 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
             <g className="jr-trailer">
               {/* container */}
               <rect x={0} y={0} width={520} height={140} fill="url(#jr-box)" stroke="#c4c4c4" strokeWidth={2} />
-              {sideRibs.map((x) => (
-                <g key={x}>
-                  <line x1={x} y1={7} x2={x} y2={131} stroke="#ffffff" strokeWidth={3} />
-                  <line x1={x + 3} y1={7} x2={x + 3} y2={131} stroke="#cfcfcf" strokeWidth={2} />
-                </g>
-              ))}
+              <rect x={38} y={7} width={480} height={124} fill="url(#jr-sideribs)" />
               <rect x={0} y={0} width={520} height={7} fill="#dadada" />
               <rect x={0} y={131} width={520} height={9} fill="#cdcdcd" />
               {/* rear doors with locking bars */}
@@ -425,7 +442,7 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
               : (
                 <g key={`${b.x}-${b.y}`}>
                   <rect x={b.x} y={b.y} width={30} height={130} fill={b.fill} stroke="rgba(0,0,0,.25)" strokeWidth={1.5} />
-                  {Array.from({ length: 12 }, (_, i) => <line key={i} x1={b.x + 2} y1={b.y + 10 + i * 10} x2={b.x + 28} y2={b.y + 10 + i * 10} stroke="rgba(0,0,0,.12)" strokeWidth={1} />)}
+                  <rect x={b.x + 2} y={b.y + 2} width={26} height={126} fill="url(#jr-boxribs)" />
                 </g>
               ))}
             <rect x={716} y={752} width={168} height={54} rx={4} fill="#f2f2f2" />
