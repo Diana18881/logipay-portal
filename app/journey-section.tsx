@@ -159,13 +159,15 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
 
       const portrait = () => section.clientWidth / section.clientHeight < 1;
       const fit = () => {
-        svg.setAttribute("viewBox", portrait() ? "300 -250 1000 900" : "0 0 1600 900");
+        svg.setAttribute("viewBox", portrait() ? "380 -300 860 900" : "0 0 1600 900");
         svg.setAttribute("preserveAspectRatio", portrait() ? "xMidYMid meet" : "xMidYMid slice");
       };
       fit();
       window.addEventListener("resize", fit);
       const parkedX = () => (portrait() ? 454 : 780);
 
+      const speedBox = q<HTMLDivElement>(".jr-speed");
+      const speed = q<HTMLElement>(".jr-speed b");
       const texts = Array.from(section.querySelectorAll<HTMLElement>(".jr-copy"));
       let current = 0;
       const showText = (index: number) => {
@@ -208,7 +210,12 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
           defaults: { ease: "none" },
           onUpdate() {
             render();
-            showText(textAt(this.time()));
+            const t = this.time();
+            showText(textAt(t));
+            // Speedometer: accelerates while the truck pulls away, cruises on the road, gone at sea.
+            const kmh = t < 2 ? 90 * (t / 2) ** 2 : t < 5.5 ? 80 - 30 * Math.sin(((t - 2) / 3.5) * Math.PI) : 0;
+            speed.textContent = String(Math.round(kmh));
+            speedBox.style.opacity = t < 5.6 ? "1" : "0";
           },
           scrollTrigger: { trigger: section, start: "top top", end: "+=9000", scrub: 1, pin: true, anticipatePin: 1, invalidateOnRefresh: true },
         });
@@ -216,6 +223,7 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
         // 1. Parked truck pulls away
         tl.fromTo(".jr-truck-side", { x: parkedX, y: 506 }, { x: 1750, y: 506, duration: 2.0, ease: "power2.in" }, 0)
           .fromTo(".jr-wheel", { rotation: 0 }, { rotation: 1080, transformOrigin: "50% 50%", duration: 2.0, ease: "power2.in" }, 0)
+          .fromTo(".jr-word", { x: 0 }, { x: -520, duration: 2.0, ease: "power1.in" }, 0)
           .to(".jr-s1", { opacity: 0, duration: 0.4 }, 1.9)
           // 2. Top view, road
           .to(route, { strokeDashoffset: 0, duration: 1.2 }, 1.2)
@@ -319,7 +327,8 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
 
         {/* 1. Truck from the side */}
         <g className="jr-s1">
-          <line x1={-3000} y1={700} x2={4600} y2={700} stroke="#d3cfc9" strokeWidth={2} />
+          <text className="jr-word" x={800} y={690} textAnchor="middle" fontSize={330} fontWeight={900} letterSpacing={-14} fill="#e9e6e0">LOGIPAY</text>
+          <line x1={-3000} y1={700} x2={4600} y2={700} stroke="#dcd8d2" strokeWidth={1.5} />
           <g className="jr-truck-side" transform="translate(780 506)">
             <ellipse cx={350} cy={194} rx={400} ry={16} fill="url(#jr-ground)" />
             <g className="jr-trailer">
@@ -460,6 +469,7 @@ export function JourneySection({ hero }: { hero: ReactNode }) {
         ))}
       </div>
 
+      <div className="jr-speed" aria-hidden="true"><b>0</b> km/h</div>
       <div className="jr-scroll" aria-hidden="true"><span /></div>
     </section>
   );

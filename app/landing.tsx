@@ -51,15 +51,13 @@ export function Landing() {
       <SiteHeader />
       <main>
         <JourneySection hero={<>
-          <span className="jr-kicker">Für Transport- und Logistikfirmen</span>
+          <span className="jr-eyebrow">Für Transport- und Logistikfirmen</span>
           <h1>Weniger Papier.<br /><span>Mehr Touren.</span></h1>
           <p className="jr-lead">Disposition, Belege, Fahrer-App und Lohnvorbereitung in einem Portal. Ihr Steuerbüro bekommt den DATEV-Export.</p>
           <div className="jr-actions">
-            <Link href="/registrieren" className="site-button lp-cta">{TRIAL_DAYS} Tage kostenlos testen <span aria-hidden="true">→</span></Link>
-            <a href="/api/auth/demo" className="site-button site-button-ghost">Demo ansehen <span aria-hidden="true">▶</span></a>
+            <Link href="/registrieren" className="jr-btn">{TRIAL_DAYS} Tage kostenlos testen <span aria-hidden="true">→</span></Link>
+            <a href="/api/auth/demo" className="jr-link">Demo ansehen <span aria-hidden="true">→</span></a>
           </div>
-          <p className="jr-demo">Ohne Anmeldung: <a href="/api/auth/demo">Büro-Ansicht</a> · <a href="/api/auth/demo?as=fahrer">Fahrer-App</a></p>
-          <ul className="jr-checks"><li>Ohne Kreditkarte</li><li>Server in der EU</li><li>Monatlich kündbar</li></ul>
         </>} />
 
         <ChaosSection />
