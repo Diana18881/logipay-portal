@@ -907,3 +907,36 @@ html.lenis, html.lenis body { height: auto; }
   .jr-hero .jr-lead { font-size: 16px; margin-bottom: 24px; }
   .jr-eyebrow { margin-bottom: 14px; }
 }
+
+/* ───────── Chaos story in the light minimal look ───────── */
+.lp .chaos { background: #f1efec; color: #0d1117; }
+.lp .chaos::before, .lp .chaos-sticky::before, .lp .chaos-app-glow { display: none; }
+.lp .chaos-copy b { max-width: 720px; margin: 10px auto 0; font-size: clamp(28px, 4.2vw, 54px); line-height: 1.02; letter-spacing: -.04em; color: #0d1117; }
+.lp .chaos-after b { background: none; color: #0d1117; -webkit-text-fill-color: currentColor; }
+.lp .chaos-after b span { color: #a6a29b; }
+.lp .chaos .lp-kicker { display: inline-block; color: #6b6760; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.lp .chaos .lp-kicker::before { content: ""; display: inline-block; width: 28px; height: 1px; margin: 0 10px 4px 0; background: currentColor; vertical-align: middle; }
+.lp .chaos-item { gap: 12px; padding: 12px 14px; border: 1px solid #e3dfd8; border-radius: 12px; background: #fff; color: #0d1117; box-shadow: 0 1px 2px #0000000a, 0 12px 32px -12px #00000026; }
+.lp .chaos-item span { width: 36px; height: 36px; border: 1px solid #e3dfd8; border-radius: 8px; background: #f6f4f0; color: #0d1117; font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+.lp .chaos-item b { font-weight: 600; letter-spacing: -.01em; }
+.lp .chaos-item small { color: #8a857e; }
+.lp .chaos-chat, .lp .chaos-note, .lp .chaos-paper { background: #fff; }
+.lp .chaos-chat span, .lp .chaos-note span, .lp .chaos-paper span, .lp .chaos-pdf span, .lp .chaos-csv span { border-radius: 8px; background: #f6f4f0; color: #0d1117; }
+.lp .chaos-note span { background: #0d1117; border-color: #0d1117; color: #fff; font-size: 15px; }
+.lp .chaos-note { box-shadow: 0 1px 2px #0000000a, 0 12px 32px -12px #00000026; }
+.lp .chaos-app-window { border: 1px solid #e3dfd8; border-radius: 18px; background: #fff; box-shadow: 0 2px 4px #0000000a, 0 40px 80px -30px #00000040; }
+.lp .chaos-app-window header { background: #fff; color: #0d1117; border-bottom: 1px solid #eeebe6; }
+.lp .chaos-app-window header i { background: #dcd8d1; }
+.lp .chaos-app-window header b { font-weight: 800; letter-spacing: 3px; }
+@media (max-width: 759px) {
+  .lp .chaos-item { width: min(220px, 58vw); padding: 10px 12px; }
+  .lp .chaos-item:nth-child(n+9) { display: none; }
+}
+.lp .chaos-stage { margin-top: 6vh; }
+.lp .movie-screen { background: #faf9f7; }
+.lp .movie-scene button { border-radius: 999px; background: #0d1117; }
+.lp .movie-progress i, .lp .movie-steps li.active b { background: #0d1117; }
+.lp .movie-check b.on, .lp .movie-rows em { border-color: #0d1117; background: #0d1117; }
+.lp .caret { background: #0d1117; }
+.lp .movie-bars i { background: linear-gradient(180deg, #3a3a3a, #0d1117); }
+.lp .movie-cursor.click::after { border-color: #0d1117; }
