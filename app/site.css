@@ -1008,3 +1008,55 @@ html.lenis, html.lenis body { height: auto; }
 .site.lp .site-footer strong { color: var(--ink-lp); }
 .site.lp .site-footer a, .site.lp .site-footer .site-footer-link { color: var(--ink-lp); }
 .site.lp .site-footer a:hover, .site.lp .site-footer .site-footer-link:hover { color: #000; }
+
+/* ───────── Product tour: neutral device frames ───────── */
+.site.lp .tour-stage { padding: clamp(16px, 4vw, 56px); border: 1px solid var(--line-lp); border-radius: 24px; background: #e9e6e0; }
+.site.lp .tour-browser { border: 1px solid #d6d2ca; border-radius: 14px; box-shadow: 0 2px 4px #0000000d, 0 40px 80px -36px #00000059; }
+.site.lp .tour-bar { border-bottom: 1px solid #ebe8e3; background: #f7f6f3; }
+.site.lp .tour-bar span, .site.lp .tour-bar span:nth-child(n) { background: #d6d2ca; }
+.site.lp .tour-bar em { border: 1px solid #ebe8e3; color: var(--muted-lp); }
+.site.lp .tour-driver { background: #f7f6f3; }
+.site.lp .tour-driver .tour-phone { background: #0d1117; box-shadow: 0 30px 60px -20px #00000066; }
+.site.lp .tour-driver li { color: var(--ink-lp); }
+.site.lp .tour-driver li::before { background: var(--ink-lp); color: #fff; }
+.site.lp .tour-driver li span { color: var(--muted-lp); }
+.site.lp .tour-caption b { color: var(--ink-lp); letter-spacing: -.02em; }
+.site.lp .tour-caption p { color: var(--muted-lp); }
+
+/* ───────── Driver phone mockup in black instead of turquoise ───────── */
+.site.lp .lp-phone, .site.lp .lp-phone-notch { background: #0d1117; }
+.site.lp .lp-screen { background: #fff; }
+.site.lp .lp-route-dot { background: var(--ink-lp); box-shadow: 0 0 0 4px #0d11171a; }
+.site.lp .lp-route-end { background: #d6d2ca; animation-name: lp-arrive-ink; }
+.site.lp .lp-route-line { background: #ebe8e3; }
+.site.lp .lp-route-line em { background: var(--ink-lp); }
+.site.lp .lp-status span { background: #f3f1ed; color: #9a958d; animation-name: lp-step-ink; }
+.site.lp .lp-screen-card { border-color: #ebe8e3; }
+.site.lp .lp-screen-msg { background: #f3f1ed; }
+.site.lp .lp-screen-msg small { color: var(--muted-lp); }
+.site.lp .lp-screen-msg p { color: var(--ink-lp); }
+.site.lp .lp-screen-button { border-radius: 999px; background: var(--ink-lp); color: #fff; animation-name: lp-pulse-ink; }
+.site.lp .lp-toast { border-color: var(--line-lp); box-shadow: 0 18px 40px -18px #00000040; }
+.site.lp .lp-toast > span { border: 1px solid var(--line-lp); background: #f6f4f0; color: var(--ink-lp); }
+@keyframes lp-arrive-ink { 0%, 65% { background: #d6d2ca; box-shadow: none; } 75%, 100% { background: #0d1117; box-shadow: 0 0 0 4px #0d11171a; } }
+@keyframes lp-step-ink { 0%, 30% { background: #0d1117; color: #fff; } 34%, 100% { background: #f3f1ed; color: #9a958d; } }
+@keyframes lp-pulse-ink { 0%, 100% { box-shadow: 0 0 0 0 #0d111740; } 50% { box-shadow: 0 0 0 8px #0d111700; } }
+
+/* ───────── Header hides while scrolling down ───────── */
+.site.lp .site-header { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.site.lp .site-header.is-hidden { transform: translateY(-100%); }
+
+/* ───────── Headings rise line by line, numbers count up ───────── */
+.lp-words .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.lp-words .w > span { display: inline-block; transform: translateY(105%); transition: transform .9s cubic-bezier(.2,.75,.2,1); transition-delay: calc(var(--i) * 45ms); }
+.lp-words.is-in .w > span { transform: none; }
+
+/* ───────── Giant wordmark in the footer ───────── */
+.site.lp .site-footer { overflow: hidden; }
+.site.lp .site-footer::after { content: "LOGIPAY"; display: block; margin: 24px 0 -0.16em; color: var(--ink-lp); font-size: clamp(72px, 21vw, 380px); font-weight: 900; line-height: .8; letter-spacing: -.06em; text-align: center; white-space: nowrap; pointer-events: none; }
+@media (min-width: 760px) { .site.lp .site-footer { flex-wrap: wrap; } .site.lp .site-footer::after { flex-basis: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-words .w > span { transform: none; transition: none; }
+  .site.lp .site-header { transition: none; }
+}
