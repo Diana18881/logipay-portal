@@ -1,5 +1,9 @@
 "use client";
 
+import "./globals.css";
+import "./refresh.css";
+import "./mobile.css";
+
 import { type DragEvent, FormEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PortalUser } from "../lib/auth";
 import { EmployeeDocuments, MaintenanceCenter, PasswordChange, PayrollCenter, SecurityCenter, TruckTracking } from "./advanced-panels";
